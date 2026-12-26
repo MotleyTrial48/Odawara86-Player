@@ -1,34 +1,16 @@
 # Odawara86 · PLAYER 21.10
 
-[Релиз для пользователей с доступом через GitHub](https://github.com/MotleyTrial48/Odawara86-Player/releases/tag/v21.10)
+[Скачать ZIP через браузер](https://github.com/MotleyTrial48/Odawara86-Player/releases/download/v21.10/Odawara86-PLAYER-21.10.zip) могут участники с доступом к приватному репозиторию через аккаунт GitHub.
 
-Для доступа по SSH используй инструкцию ниже. Ключ Deploy Key работает через Git. Он не даёт доступа к странице релиза через браузер.
+Для общего ключа SSH положите `odawara86_group` и `Download-Player.cmd` в отдельную папку, установите [Git for Windows](https://gitforwindows.org/) с Git LFS и запустите `Download-Player.cmd`. Храните ключ отдельно от игры и не публикуйте его.
 
+## Скачивание вручную с общим ключом в PowerShell
 
-Установи Git for Windows с Git LFS и OpenSSH, если их ещё нет.
-https://gitforwindows.org/
-Открой PowerShell. Команды ниже выполняй на своём компьютере.
-
-1. Создай отдельный ключ для игры. Если он уже есть, команда сохранит его.
+Откройте PowerShell в папке с `odawara86_group`. При первом подключении сверьте отпечаток с [официальным списком GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints).
 
 ```powershell
-$key = Join-Path $HOME '.ssh\odawara86'
-New-Item -ItemType Directory -Force (Split-Path $key) | Out-Null
-if (!(Test-Path $key) -and !(Test-Path "$key.pub")) { ssh-keygen -t ed25519 -C odawara86 -f $key }
-Get-Content "$key.pub"
-```
-
-Отправь владельцу игры только строку, которая начинается с ssh-ed25519, и свой ник.
-Файл odawara86 без расширения и пароль оставь у себя. Для каждого игрока нужен свой ключ.
-
-2. Дождись, пока владелец добавит твой открытый ключ. В новой папке открой PowerShell и выполни команды ниже. При первом подключении проверь отпечаток GitHub Ed25519 перед подтверждением.
-SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU
-https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
-
-```powershell
-git lfs version
-$env:GIT_SSH_COMMAND = 'ssh -o HostKeyAlgorithms=ssh-ed25519 -o IdentitiesOnly=yes -i "' + ($HOME.Replace('\','/')) + '/.ssh/odawara86"'
-git clone --single-branch --branch player/21.10 git@github.com:MotleyTrial48/Odawara86-Player.git Odawara86-21.10
+$env:GIT_SSH_COMMAND = 'ssh -o IdentitiesOnly=yes -i "' + (Resolve-Path .\odawara86_group).Path.Replace('\','/') + '"'
+git clone --single-branch--branch player/21.10 git@github.com:MotleyTrial48/Odawara86-Player.git Odawara86-21.10
 if ($LASTEXITCODE) { throw 'Clone failed' }
 git -C Odawara86-21.10 lfs pull
 if ($LASTEXITCODE) { throw 'Git LFS download failed' }
@@ -38,4 +20,6 @@ Expand-Archive -LiteralPath $zip -DestinationPath '.\Odawara86-21.10\Windows'
 Remove-Item Env:GIT_SSH_COMMAND
 ```
 
-Открой Odawara86-21.10\Windows и запусти Odawara86.exe. Для игры по сети прочитай «Сетевая игра.txt».
+Запустите `Odawara86-21.10\Windows\Odawara86.exe`. Для сетевой гонки прочтите «Сетевая игра.txt».
+
+Полный ZIP занимает 375 319 348 байт. Если при скачивании через Code → Download ZIP внутри оказался ZIP размером 134 байта, это указатель Git LFS. Скачайте сборку одним из способов выше.
